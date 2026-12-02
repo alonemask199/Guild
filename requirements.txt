@@ -7,3 +7,4 @@ protobuf>=4.25.0
 protobuf-decoder
 google-play-scraper
 gunicorn
+fastapi
