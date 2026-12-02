@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: bcz-glory-bot
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py --autoload
+    envVars:
+      - key: ADMIN_PASSWORD
+        value: BCZ2024
+      - key: AUTO_JOIN_CLAN_ID
+        value: ""
+      - key: PORT
+        value: "10000"
+    healthCheckPath: /api/ping
