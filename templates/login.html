@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCZ Glory Bot — Login</title>
+<style>
+:root { --bg:#0a0c10; --bg2:#0f1218; --panel:#161c26; --border:#1e2a3a; --accent:#00e5ff; --accent2:#7c4dff; --green:#00e676; --red:#ff5252; --text:#cdd6f4; --dim:#6b7a99; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.wrap{width:100%;max-width:380px}
+.logo{text-align:center;margin-bottom:28px}
+.logo-text{font-size:2rem;font-weight:900;letter-spacing:.06em;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:.8rem;color:var(--dim);margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px}
+.card-title{font-size:1.1rem;font-weight:700;margin-bottom:20px;text-align:center}
+.form-group{margin-bottom:14px}
+.form-label{font-size:.78rem;color:var(--dim);margin-bottom:5px;display:block}
+.form-input{width:100%;padding:11px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:.9rem;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--accent)}
+.btn{width:100%;padding:12px;border:none;border-radius:9px;cursor:pointer;font-size:.9rem;font-weight:700;transition:opacity .15s;margin-top:4px}
+.btn-accent{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000}
+.btn-accent:hover{opacity:.85}
+.btn-ghost{background:var(--border);color:var(--text);margin-top:8px}
+.btn-ghost:hover{opacity:.8}
+.msg{font-size:.78rem;text-align:center;margin-top:10px;min-height:18px}
+.tabs{display:flex;background:var(--bg2);border-radius:8px;padding:3px;margin-bottom:20px;gap:3px}
+.tab{flex:1;padding:8px;text-align:center;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--dim);background:transparent;transition:all .2s}
+.tab.active{background:var(--border);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <div class="logo-text">⚡ BCZ</div>
+    <div class="logo-sub">BR Glory Bot Control Panel</div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="switchMode('login')">Login</button>
+      <button class="tab" onclick="switchMode('register')">Register</button>
+    </div>
+
+    <div id="formLogin">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" id="loginUser" placeholder="your username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-accent" onclick="doLogin()">Login</button>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+
+    <div id="formRegister" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" id="regUser" placeholder="choose a username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="regPass" type="password" placeholder="min 4 characters">
+      </div>
+      <button class="btn btn-accent" onclick="doRegister()">Create Account</button>
+      <div class="msg" id="regMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchMode(mode) {
+  document.getElementById('formLogin').style.display = mode==='login'?'block':'none';
+  document.getElementById('formRegister').style.display = mode==='register'?'block':'none';
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&mode==='login')||(i===1&&mode==='register')));
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const msgEl = document.getElementById('loginMsg');
+  if (!username || !password) { msgEl.style.color='var(--red)'; msgEl.textContent='Enter username and password'; return; }
+  const res = await fetch('/api/auth/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})}).then(r=>r.json()).catch(()=>({ok:false}));
+  if (res.ok) {
+    msgEl.style.color='var(--green)'; msgEl.textContent='✅ Logging in...';
+    setTimeout(() => window.location.href = res.is_admin ? '/admin-panel' : '/dashboard', 500);
+  } else {
+    msgEl.style.color='var(--red)'; msgEl.textContent='❌ ' + (res.error||'Login failed');
+  }
+}
+
+async function doRegister() {
+  const username = document.getElementById('regUser').value.trim();
+  const password = document.getElementById('regPass').value;
+  const msgEl = document.getElementById('regMsg');
+  if (!username || !password) { msgEl.style.color='var(--red)'; msgEl.textContent='Fill all fields'; return; }
+  const res = await fetch('/api/auth/register', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})}).then(r=>r.json()).catch(()=>({ok:false}));
+  if (res.ok) {
+    msgEl.style.color='var(--green)'; msgEl.textContent='✅ Account created! Now login.';
+    setTimeout(() => switchMode('login'), 1200);
+  } else {
+    msgEl.style.color='var(--red)'; msgEl.textContent='❌ ' + (res.error||'Failed');
+  }
+}
+
+// Allow Enter key
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { doLogin(); } });
+</script>
+</body>
+</html>

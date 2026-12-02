@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCZ Glory Bot — Dashboard</title>
+<style>
+:root {
+  --bg: #0a0c10;
+  --bg2: #0f1218;
+  --bg3: #141921;
+  --panel: #161c26;
+  --border: #1e2a3a;
+  --accent: #00e5ff;
+  --accent2: #7c4dff;
+  --green: #00e676;
+  --gold: #ffd740;
+  --red: #ff5252;
+  --orange: #ff9100;
+  --text: #cdd6f4;
+  --dim: #6b7a99;
+  --card-hover: #1a2535;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+/* ── TOP NAV ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 20px;
+  background: rgba(10,12,16,.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-size: 1.3rem; font-weight: 800; letter-spacing: .05em;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab {
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: .82rem; font-weight: 600;
+  color: var(--dim); border: none; background: transparent; transition: all .2s;
+}
+.nav-tab:hover, .nav-tab.active { background: var(--border); color: var(--accent); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+.btn {
+  padding: 7px 16px; border-radius: 7px; border: none; cursor: pointer; font-size: .82rem; font-weight: 600;
+  transition: all .15s;
+}
+.btn-accent { background: var(--accent); color: #000; }
+.btn-accent:hover { opacity: .85; }
+.btn-ghost { background: var(--border); color: var(--text); }
+.btn-ghost:hover { background: var(--card-hover); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-green { background: var(--green); color: #000; }
+.btn-sm { padding: 4px 10px; font-size: .75rem; }
+
+/* ── STAT CARDS ── */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px; padding: 16px 20px 0;
+}
+.stat-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px;
+}
+.stat-label { font-size: .72rem; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.stat-val { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+.stat-sub { font-size: .72rem; color: var(--dim); margin-top: 2px; }
+.c-accent { color: var(--accent); }
+.c-green  { color: var(--green); }
+.c-gold   { color: var(--gold); }
+.c-red    { color: var(--red); }
+.c-orange { color: var(--orange); }
+.c-purple { color: var(--accent2); }
+
+/* ── MAIN LAYOUT ── */
+.main-wrap { display: flex; gap: 0; padding: 16px 20px; flex-wrap: wrap; }
+.left-col  { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.right-col { width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; margin-left: 14px; }
+
+/* ── PANELS ── */
+.panel {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  font-weight: 700; font-size: .85rem; letter-spacing: .04em;
+}
+.panel-head .ph-icon { font-size: 1rem; margin-right: 7px; }
+.panel-body { padding: 14px 16px; }
+
+/* ── TEAM CARDS ── */
+.team-card {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; margin-bottom: 10px;
+}
+.team-card:last-child { margin-bottom: 0; }
+.team-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.team-name { font-weight: 700; font-size: .9rem; color: var(--accent); }
+.team-meta { font-size: .72rem; color: var(--dim); }
+.glory-bar-wrap { background: var(--border); border-radius: 999px; height: 6px; margin: 8px 0; }
+.glory-bar { background: linear-gradient(90deg, var(--gold), var(--orange)); border-radius: 999px; height: 6px; transition: width .6s ease; }
+.bot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.bot-row {
+  background: var(--bg2); border-radius: 7px; padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+  border: 1px solid transparent; transition: border-color .2s;
+}
+.bot-row:hover { border-color: var(--accent); }
+.bot-nick { font-size: .78rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bot-status { font-size: .68rem; display: flex; align-items: center; gap: 4px; }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px;
+  border-radius: 999px; font-size: .65rem; font-weight: 700; text-transform: uppercase;
+}
+.sb-online   { background: rgba(0,230,118,.15); color: var(--green); }
+.sb-match    { background: rgba(255,215,64,.15); color: var(--gold); }
+.sb-search   { background: rgba(0,229,255,.15); color: var(--accent); }
+.sb-pause    { background: rgba(107,122,153,.15); color: var(--dim); }
+.sb-offline  { background: rgba(255,82,82,.15); color: var(--red); }
+.sb-connect  { background: rgba(124,77,255,.15); color: var(--accent2); }
+.team-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+/* ── CREATE FORM ── */
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: .78rem; color: var(--dim); margin-bottom: 5px; display: block; }
+.form-input, .form-select {
+  width: 100%; padding: 9px 12px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: .85rem; outline: none;
+  transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent); }
+.progress-wrap { background: var(--border); border-radius: 999px; height: 8px; margin: 8px 0; overflow: hidden; }
+.progress-bar { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s ease; }
+.progress-log { max-height: 120px; overflow-y: auto; font-size: .72rem; color: var(--dim); padding: 8px; background: var(--bg2); border-radius: 7px; }
+.progress-log p { margin-bottom: 3px; }
+
+/* ── LOG PANEL ── */
+.log-wrap { max-height: 300px; overflow-y: auto; font-size: .75rem; }
+.log-entry { padding: 5px 0; border-bottom: 1px solid rgba(30,42,58,.5); display: flex; gap: 8px; }
+.log-time { color: var(--dim); flex-shrink: 0; }
+.log-msg { word-break: break-word; }
+.log-info    { color: var(--accent); }
+.log-success { color: var(--green); }
+.log-error   { color: var(--red); }
+.log-warning { color: var(--orange); }
+
+/* ── CLAN INFO ── */
+.clan-info-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: .8rem; border-bottom: 1px solid rgba(30,42,58,.4); }
+.clan-info-row:last-child { border-bottom: none; }
+.clan-label { color: var(--dim); }
+
+/* ── TABS CONTENT ── */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── NOTICES ── */
+.notice {
+  background: rgba(0,229,255,.07); border: 1px solid rgba(0,229,255,.2);
+  border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+}
+.notice-title { font-weight: 700; font-size: .85rem; color: var(--accent); }
+.notice-msg { font-size: .78rem; color: var(--dim); margin-top: 3px; }
+
+/* ── HISTORY TABLE ── */
+.history-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.history-table th { color: var(--dim); font-weight: 600; padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+.history-table td { padding: 7px 10px; border-bottom: 1px solid rgba(30,42,58,.4); }
+.history-table tr:hover td { background: var(--card-hover); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 24px; width: 90%; max-width: 420px; position: relative;
+}
+.modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--dim); cursor: pointer; font-size: 1.1rem; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .right-col { width: 100%; margin-left: 0; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .bot-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">⚡ BCZ</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('teams')">Teams</button>
+    <button class="nav-tab" onclick="switchTab('create')">Create</button>
+    <button class="nav-tab" onclick="switchTab('logs')">Logs</button>
+    <button class="nav-tab" onclick="switchTab('history')">History</button>
+  </div>
+  <div class="topbar-right">
+    <div class="status-dot" id="connDot"></div>
+    <span style="font-size:.78rem;color:var(--dim)" id="uptimeLabel">--</span>
+    <button class="btn btn-accent btn-sm" onclick="showCreateModal()">+ New Team</button>
+    <button class="btn btn-ghost btn-sm" onclick="apiLogout()">Logout</button>
+  </div>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stats-grid" id="statsGrid">
+  <div class="stat-card"><div class="stat-label">Total Glory</div><div class="stat-val c-gold" id="st-glory">—</div><div class="stat-sub">all time</div></div>
+  <div class="stat-card"><div class="stat-label">Active Bots</div><div class="stat-val c-green" id="st-online">—</div><div class="stat-sub">online now</div></div>
+  <div class="stat-card"><div class="stat-label">Matches</div><div class="stat-val c-accent" id="st-matches">—</div><div class="stat-sub">completed</div></div>
+  <div class="stat-card"><div class="stat-label">Active Matches</div><div class="stat-val c-orange" id="st-active">—</div><div class="stat-sub">in-game now</div></div>
+  <div class="stat-card"><div class="stat-label">Total Teams</div><div class="stat-val c-purple" id="st-teams">—</div><div class="stat-sub">groups</div></div>
+  <div class="stat-card"><div class="stat-label">EXP / Hour</div><div class="stat-val c-red" id="st-exp">—</div><div class="stat-sub">earned</div></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrap">
+
+  <!-- LEFT: TEAMS TAB -->
+  <div class="left-col">
+    <div class="tab-content active" id="tab-teams">
+      <div class="panel">
+        <div class="panel-head">
+          <span><span class="ph-icon">🏆</span>Active Teams</span>
+          <button class="btn btn-ghost btn-sm" onclick="loadTeams()">↻ Refresh</button>
+        </div>
+        <div class="panel-body" id="teamsContainer">
+          <div style="color:var(--dim);text-align:center;padding:30px">Loading teams...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-create">
+      <div class="panel">
+        <div class="panel-head"><span>⚙️ Create New Team</span></div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">Region</label>
+            <select class="form-select" id="createRegion">
+              <option value="BD">Bangladesh (BD)</option>
+              <option value="IND">India (IND)</option>
+              <option value="SG">Singapore (SG)</option>
+              <option value="ME">Middle East (ME)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Guild / Clan ID</label>
+            <input class="form-input" id="createClanId" placeholder="e.g. 3101807266" type="text">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bot Count</label>
+            <select class="form-select" id="createCount">
+              <option value="4">4 Bots (1 Squad)</option>
+              <option value="2">2 Bots</option>
+              <option value="1">1 Bot</option>
+            </select>
+          </div>
+          <button class="btn btn-accent" style="width:100%" onclick="createTeam()">Create Team</button>
+
+          <div id="createProgress" style="display:none;margin-top:14px">
+            <div style="font-size:.8rem;font-weight:600;margin-bottom:6px" id="createStageText">Starting...</div>
+            <div class="progress-wrap"><div class="progress-bar" id="createProgressBar" style="width:0%"></div></div>
+            <div class="progress-log" id="createProgressLog"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-logs">
+      <div class="panel">
+        <div class="panel-head">
+          <span>📋 Live Logs</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearLogs()">Clear</button>
+        </div>
+        <div class="panel-body">
+          <div class="log-wrap" id="logContainer">
+            <div style="color:var(--dim);text-align:center;padding:20px">Loading logs...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-history">
+      <div class="panel">
+        <div class="panel-head"><span>📜 My Guild History</span></div>
+        <div class="panel-body">
+          <div id="historyContainer">
+            <div style="color:var(--dim);text-align:center;padding:20px">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COL -->
+  <div class="right-col">
+    <!-- Notices -->
+    <div class="panel" id="noticesPanel">
+      <div class="panel-head"><span>📢 Notices</span></div>
+      <div class="panel-body" id="noticesContainer">
+        <div style="color:var(--dim);font-size:.8rem">No notices.</div>
+      </div>
+    </div>
+
+    <!-- Creating Progress (right side) -->
+    <div class="panel" id="creatingPanel" style="display:none">
+      <div class="panel-head"><span>⚡ Creating Bots</span></div>
+      <div class="panel-body">
+        <div style="font-size:.8rem;font-weight:600;margin-bottom:6px" id="rCreateStage">-</div>
+        <div class="progress-wrap"><div class="progress-bar" id="rCreateBar" style="width:0%"></div></div>
+        <div style="font-size:.72rem;color:var(--dim);margin-top:4px" id="rCreateCount">0 / 0</div>
+      </div>
+    </div>
+
+    <!-- Account Credits -->
+    <div class="panel">
+      <div class="panel-head"><span>💳 My Account</span></div>
+      <div class="panel-body">
+        <div class="clan-info-row">
+          <span class="clan-label">Username</span>
+          <span id="myUsername" style="font-weight:700">—</span>
+        </div>
+        <div class="clan-info-row">
+          <span class="clan-label">Credits</span>
+          <span id="myCredits" class="c-gold" style="font-weight:700">—</span>
+        </div>
+        <div style="margin-top:12px">
+          <div class="form-label">Redeem Coupon</div>
+          <div style="display:flex;gap:6px">
+            <input class="form-input" id="couponInput" placeholder="BCZ-XXXX-YYYY" style="flex:1">
+            <button class="btn btn-accent" onclick="redeemCoupon()">Use</button>
+          </div>
+          <div id="couponMsg" style="font-size:.75rem;margin-top:5px;color:var(--green)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="panel">
+      <div class="panel-head"><span>🔐 Change Password</span></div>
+      <div class="panel-body">
+        <div class="form-group">
+          <input class="form-input" id="oldPw" type="password" placeholder="Current password">
+        </div>
+        <div class="form-group">
+          <input class="form-input" id="newPw" type="password" placeholder="New password">
+        </div>
+        <button class="btn btn-ghost" style="width:100%" onclick="changePassword()">Update</button>
+        <div id="pwMsg" style="font-size:.75rem;margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOT DETAIL MODAL -->
+<div class="modal-overlay" id="botModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('botModal')">✕</button>
+    <div class="modal-title" id="botModalTitle">Bot Details</div>
+    <div id="botModalBody"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-green" style="flex:1" onclick="pauseBot(currentBotUid)">⏸ Pause/Resume</button>
+      <button class="btn btn-accent" style="flex:1" onclick="restartBot(currentBotUid)">↺ Restart</button>
+      <button class="btn btn-red btn-sm" onclick="deleteBot(currentBotUid)">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('createModal')">✕</button>
+    <div class="modal-title">🚀 Start New Guild</div>
+    <div class="form-group">
+      <label class="form-label">Region</label>
+      <select class="form-select" id="mCreateRegion">
+        <option value="BD">Bangladesh (BD)</option>
+        <option value="IND">India (IND)</option>
+        <option value="SG">Singapore (SG)</option>
+        <option value="ME">Middle East (ME)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Guild / Clan ID</label>
+      <input class="form-input" id="mCreateClanId" placeholder="e.g. 3101807266">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bot Count (uses credits)</label>
+      <select class="form-select" id="mCreateCount">
+        <option value="4">4 Bots (1 Squad)</option>
+        <option value="2">2 Bots</option>
+        <option value="1">1 Bot</option>
+      </select>
+    </div>
+    <button class="btn btn-accent" style="width:100%;margin-top:4px" onclick="startGuild()">Start Guild</button>
+    <div id="mCreateMsg" style="font-size:.78rem;margin-top:8px;color:var(--green)"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// GLOBAL STATE
+// ═══════════════════════════════════════════════════
+let refreshTimer = null;
+let logsTimer = null;
+let currentBotUid = null;
+let me = null;
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+(async () => {
+  const meRes = await fetch('/api/auth/me').then(r=>r.json()).catch(()=>({ok:false}));
+  if (!meRes.ok) { window.location.href = '/login'; return; }
+  me = meRes;
+  document.getElementById('myUsername').textContent = me.username;
+  document.getElementById('myCredits').textContent = me.credits ?? '0';
+
+  loadNotices();
+  loadTeams();
+  loadStats();
+  loadLogs();
+
+  refreshTimer = setInterval(() => { loadTeams(); loadStats(); }, 5000);
+  logsTimer = setInterval(loadLogs, 3000);
+})();
+
+// ═══════════════════════════════════════════════════
+// TAB SWITCH
+// ═══════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(e => e.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (tab === 'history') loadHistory();
+  if (tab === 'logs') loadLogs();
+}
+
+// ═══════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════
+async function loadStats() {
+  const data = await fetch('/api/stats').then(r=>r.json()).catch(()=>null);
+  if (!data) return;
+
+  document.getElementById('st-glory').textContent   = (data.total_glory ?? 0).toLocaleString();
+  document.getElementById('st-online').textContent  = data.total_online ?? 0;
+  document.getElementById('st-matches').textContent = data.total_matches ?? 0;
+  document.getElementById('st-active').textContent  = data.total_active_matches ?? 0;
+  document.getElementById('st-teams').textContent   = Object.keys(data.clans ?? {}).length;
+  document.getElementById('st-exp').textContent     = (data.exp_per_hour ?? 0).toLocaleString();
+
+  const up = data.uptime ?? 0;
+  const h = Math.floor(up/3600), m = Math.floor((up%3600)/60);
+  document.getElementById('uptimeLabel').textContent = `${h}h ${m}m`;
+
+  // Creating overlay
+  if (data.creating && data.create_meta?.active) {
+    document.getElementById('creatingPanel').style.display = 'block';
+    const meta = data.create_meta;
+    document.getElementById('rCreateStage').textContent = meta.stage_text || 'Working...';
+    const pct = meta.total > 0 ? Math.round((meta.done / meta.total)*100) : 20;
+    document.getElementById('rCreateBar').style.width = pct + '%';
+    document.getElementById('rCreateCount').textContent = `${meta.done} / ${meta.total} bots`;
+  } else {
+    document.getElementById('creatingPanel').style.display = 'none';
+  }
+
+  // Update me credits from API
+  const meR = await fetch('/api/auth/me').then(r=>r.json()).catch(()=>null);
+  if (meR?.ok) {
+    me = meR;
+    document.getElementById('myCredits').textContent = me.credits ?? 0;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// TEAMS
+// ═══════════════════════════════════════════════════
+async function loadTeams() {
+  const data = await fetch('/api/teams').then(r=>r.json()).catch(()=>null);
+  if (!data?.ok) return;
+
+  const container = document.getElementById('teamsContainer');
+  if (!data.teams || data.teams.length === 0) {
+    container.innerHTML = '<div style="color:var(--dim);text-align:center;padding:30px">No teams found. Create one!</div>';
+    return;
+  }
+
+  container.innerHTML = data.teams.map(team => renderTeam(team)).join('');
+}
+
+function renderTeam(team) {
+  const ci = team.clan_info || {};
+  const totalGained = ci.weekly_gained ?? 0;
+  const totalGlory = ci.weekly_glory ?? 0;
+  const initGlory = ci.initial_weekly_glory ?? 0;
+  const pct = totalGlory > 0 ? Math.min(100, Math.round((totalGained / Math.max(totalGlory, 1)) * 100)) : 0;
+
+  const botsHtml = (team.bots_live || []).map(bot => {
+    const sts = statusBadge(bot.status, bot.is_paused);
+    return `<div class="bot-row" onclick="showBotDetail('${bot.uid}','${bot.nickname}','${bot.status}',${bot.matches_played},${bot.gained_exp},${bot.is_paused})">
+      <div class="bot-nick">${esc(bot.nickname)}</div>
+      <div class="bot-status">${sts} <span style="color:var(--dim)">${bot.last_match_time||'—'}</span></div>
+    </div>`;
+  }).join('');
+
+  return `<div class="team-card">
+    <div class="team-header">
+      <div>
+        <div class="team-name">🏰 ${esc(ci.clan_name||'Guild '+team.clan_id)}</div>
+        <div class="team-meta">${team.region||'BD'} · ${team.alive_bots||0}/${(team.bots_live||[]).length} alive · Clan: ${team.clan_id}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="stat-val c-gold" style="font-size:1.2rem">${totalGlory.toLocaleString()}</div>
+        <div class="stat-sub">+${totalGained} this week</div>
+      </div>
+    </div>
+    <div style="font-size:.72rem;color:var(--dim);margin-bottom:4px">Weekly Glory Progress</div>
+    <div class="glory-bar-wrap"><div class="glory-bar" style="width:${pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--dim);margin-bottom:8px">
+      <span>Start: ${initGlory.toLocaleString()}</span><span>${pct}%</span><span>Now: ${totalGlory.toLocaleString()}</span>
+    </div>
+    <div class="bot-grid">${botsHtml}</div>
+    <div class="team-actions">
+      <button class="btn btn-ghost btn-sm" onclick="deleteTeam('${team.clan_id}')">✕ Remove Team</button>
+      <button class="btn btn-ghost btn-sm" onclick="showClanInfo('${team.clan_id}','${team.region||'BD'}')">ℹ Clan Info</button>
+    </div>
+  </div>`;
+}
+
+function statusBadge(status, paused) {
+  if (paused) return '<span class="status-badge sb-pause">⏸ Paused</span>';
+  const s = (status||'').toUpperCase();
+  if (s.includes('IN_MATCH')) return '<span class="status-badge sb-match">⚔️ Match</span>';
+  if (s.includes('SEARCH'))   return '<span class="status-badge sb-search">🔍 Search</span>';
+  if (s.includes('ONLINE'))   return '<span class="status-badge sb-online">● Online</span>';
+  if (s.includes('CONNECT'))  return '<span class="status-badge sb-connect">⟳ Connecting</span>';
+  if (s.includes('IN_TEAM'))  return '<span class="status-badge sb-search">👥 Team</span>';
+  return '<span class="status-badge sb-offline">○ Offline</span>';
+}
+
+// ═══════════════════════════════════════════════════
+// BOT DETAIL MODAL
+// ═══════════════════════════════════════════════════
+function showBotDetail(uid, nick, status, matches, exp, paused) {
+  currentBotUid = uid;
+  document.getElementById('botModalTitle').textContent = nick;
+  document.getElementById('botModalBody').innerHTML = `
+    <div class="clan-info-row"><span class="clan-label">UID</span><span style="font-family:monospace">${uid}</span></div>
+    <div class="clan-info-row"><span class="clan-label">Status</span>${statusBadge(status,paused)}</div>
+    <div class="clan-info-row"><span class="clan-label">Matches Played</span><span class="c-gold">${matches}</span></div>
+    <div class="clan-info-row"><span class="clan-label">EXP Gained</span><span class="c-green">${(exp||0).toLocaleString()}</span></div>
+    <div class="clan-info-row"><span class="clan-label">Paused</span><span>${paused?'Yes':'No'}</span></div>
+  `;
+  document.getElementById('botModal').classList.add('open');
+}
+
+async function pauseBot(uid) {
+  if (!uid) return;
+  await fetch('/api/account/pause', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid})});
+  closeModal('botModal');
+  loadTeams();
+}
+
+async function restartBot(uid) {
+  if (!uid) return;
+  await fetch('/api/account/restart', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid})});
+  closeModal('botModal');
+  loadTeams();
+}
+
+async function deleteBot(uid) {
+  if (!uid || !confirm('Remove this bot?')) return;
+  await fetch('/api/account/delete', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid})});
+  closeModal('botModal');
+  loadTeams();
+}
+
+// ═══════════════════════════════════════════════════
+// TEAM DELETE
+// ═══════════════════════════════════════════════════
+async function deleteTeam(clanId) {
+  if (!confirm('Remove this entire team?')) return;
+  await fetch('/api/team/delete', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clan_id:clanId})});
+  loadTeams();
+}
+
+// ═══════════════════════════════════════════════════
+// CLAN INFO
+// ═══════════════════════════════════════════════════
+async function showClanInfo(clanId, region) {
+  const data = await fetch(`/api/clan/info?clan_id=${clanId}&region=${region}&refresh=1`).then(r=>r.json()).catch(()=>null);
+  if (!data) return alert('Failed to fetch clan info');
+  alert(`Clan: ${data.clan_name}\nLevel: ${data.level}\nMembers: ${data.member_count}/${data.capacity}\nTotal Glory: ${data.total_glory}\nWeekly Glory: ${data.weekly_glory}\n+${data.weekly_gained} gained this week`);
+}
+
+// ═══════════════════════════════════════════════════
+// CREATE TEAM (DIRECT API)
+// ═══════════════════════════════════════════════════
+async function createTeam() {
+  const region = document.getElementById('createRegion').value;
+  const clan_id = document.getElementById('createClanId').value.trim();
+  const count = parseInt(document.getElementById('createCount').value);
+
+  const prog = document.getElementById('createProgress');
+  prog.style.display = 'block';
+  document.getElementById('createStageText').textContent = 'Starting creation...';
+  document.getElementById('createProgressBar').style.width = '10%';
+
+  const res = await fetch('/api/create_team', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({region, clan_id, count})
+  }).then(r=>r.json()).catch(e=>({ok:false,error:String(e)}));
+
+  if (!res.ok) {
+    document.getElementById('createStageText').textContent = 'Error: ' + res.error;
+    return;
+  }
+
+  document.getElementById('createStageText').textContent = 'Working... (check Teams tab)';
+  pollProgress();
+}
+
+async function pollProgress() {
+  for (let i = 0; i < 120; i++) {
+    await new Promise(r => setTimeout(r, 1500));
+    const data = await fetch('/api/progress').then(r=>r.json()).catch(()=>null);
+    if (!data) continue;
+    const meta = data.create_meta || {};
+    document.getElementById('createStageText').textContent = meta.stage_text || 'Working...';
+    const pct = meta.total > 0 ? Math.round((meta.done / meta.total)*100) : 20;
+    document.getElementById('createProgressBar').style.width = pct + '%';
+    const logEl = document.getElementById('createProgressLog');
+    const lines = (data.create_progress || []).slice(-20);
+    logEl.innerHTML = lines.map(l=>`<p>${esc(l)}</p>`).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+    if (!data.creating) {
+      document.getElementById('createProgressBar').style.width = '100%';
+      document.getElementById('createStageText').textContent = '✅ Done! Check Teams tab.';
+      loadTeams();
+      break;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// START GUILD (USES CREDITS)
+// ═══════════════════════════════════════════════════
+function showCreateModal() {
+  document.getElementById('createModal').classList.add('open');
+}
+
+async function startGuild() {
+  const region = document.getElementById('mCreateRegion').value;
+  const clan_id = document.getElementById('mCreateClanId').value.trim();
+  const count = parseInt(document.getElementById('mCreateCount').value);
+  const msgEl = document.getElementById('mCreateMsg');
+
+  if (!clan_id) { msgEl.style.color='var(--red)'; msgEl.textContent='Enter a Guild ID'; return; }
+
+  const res = await fetch('/api/user/start_guild', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({clan_id, region, count})
+  }).then(r=>r.json()).catch(e=>({ok:false,error:String(e)}));
+
+  if (res.ok) {
+    msgEl.style.color='var(--green)';
+    msgEl.textContent = `✅ Started! Credits left: ${res.credits_left}`;
+    setTimeout(() => closeModal('createModal'), 1500);
+    loadTeams(); loadStats();
+  } else {
+    msgEl.style.color='var(--red)';
+    msgEl.textContent = '❌ ' + (res.error || 'Failed');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// LOGS
+// ═══════════════════════════════════════════════════
+async function loadLogs() {
+  const data = await fetch('/api/stats').then(r=>r.json()).catch(()=>null);
+  if (!data?.logs) return;
+  const container = document.getElementById('logContainer');
+  const wasBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 10;
+  container.innerHTML = data.logs.slice(-100).reverse().map(l => {
+    const cls = l.level === 'error' ? 'log-error' : l.level === 'success' ? 'log-success' : l.level === 'warning' ? 'log-warning' : 'log-info';
+    return `<div class="log-entry"><span class="log-time">${l.time}</span><span class="log-msg ${cls}">${esc(l.message)}</span></div>`;
+  }).join('');
+}
+
+async function clearLogs() {
+  await fetch('/api/logs/clear', {method:'POST'});
+  loadLogs();
+}
+
+// ═══════════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════════
+async function loadHistory() {
+  const data = await fetch('/api/user/history').then(r=>r.json()).catch(()=>null);
+  if (!data?.ok) return;
+  const container = document.getElementById('historyContainer');
+  if (!data.history || data.history.length === 0) {
+    container.innerHTML = '<div style="color:var(--dim);font-size:.8rem">No history yet.</div>'; return;
+  }
+  container.innerHTML = `<table class="history-table">
+    <thead><tr><th>Guild ID</th><th>Region</th><th>Bots</th><th>Date</th></tr></thead>
+    <tbody>${data.history.map(h=>`<tr>
+      <td style="color:var(--accent)">${h.clan_id||h.guild_id||'—'}</td>
+      <td>${h.region||'BD'}</td>
+      <td>${h.count||'—'}</td>
+      <td>${h.at ? new Date(h.at*1000).toLocaleDateString() : '—'}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+// ═══════════════════════════════════════════════════
+// NOTICES
+// ═══════════════════════════════════════════════════
+async function loadNotices() {
+  const data = await fetch('/api/notices').then(r=>r.json()).catch(()=>null);
+  if (!data?.notices?.length) return;
+  document.getElementById('noticesContainer').innerHTML =
+    data.notices.map(n=>`<div class="notice"><div class="notice-title">${esc(n.title)}</div><div class="notice-msg">${esc(n.message)}</div></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// COUPON
+// ═══════════════════════════════════════════════════
+async function redeemCoupon() {
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  const msgEl = document.getElementById('couponMsg');
+  if (!code) return;
+  const res = await fetch('/api/user/redeem', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code})
+  }).then(r=>r.json()).catch(()=>({ok:false}));
+  if (res.ok) {
+    msgEl.style.color='var(--green)';
+    msgEl.textContent=`✅ +${res.credits_added} credits! Balance: ${res.new_balance}`;
+    document.getElementById('myCredits').textContent = res.new_balance;
+  } else {
+    msgEl.style.color='var(--red)';
+    msgEl.textContent='❌ ' + (res.error||'Invalid coupon');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// CHANGE PASSWORD
+// ═══════════════════════════════════════════════════
+async function changePassword() {
+  const old_password = document.getElementById('oldPw').value;
+  const new_password = document.getElementById('newPw').value;
+  const msgEl = document.getElementById('pwMsg');
+  const res = await fetch('/api/user/change_password', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({old_password, new_password})
+  }).then(r=>r.json()).catch(()=>({ok:false}));
+  if (res.ok) {
+    msgEl.style.color='var(--green)'; msgEl.textContent='✅ Password updated!';
+  } else {
+    msgEl.style.color='var(--red)'; msgEl.textContent='❌ ' + (res.error||'Failed');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// LOGOUT
+// ═══════════════════════════════════════════════════
+async function apiLogout() {
+  await fetch('/api/auth/logout', {method:'POST'});
+  window.location.href = '/login';
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
