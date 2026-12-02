@@ -4421,3 +4421,45 @@ if __name__ == "__main__":
         asyncio.run(main())
     except KeyboardInterrupt:
         print_warning("BCZ BR System stopped.")
+import asyncio
+import threading
+import os
+import uvicorn
+from fastapi import FastAPI
+
+# --- আপনার আগের সব কোড এখানে থাকবে ---
+# (আপনার main() ফাংশন এবং অন্যান্য সব কিছু)
+
+async def main():
+    # আপনার আসল বটের লজিক এখানে আছে
+    print("Bot is starting...")
+    # ... (আপনার কোড)
+    pass
+
+# --- নতুন অংশ (এটি একদম শেষে যোগ করবেন) ---
+
+# ১. একটি ডামি অ্যাপ তৈরি করা যাতে Render এটাকে 'Live' মনে করে
+dummy_app = FastAPI()
+
+@dummy_app.get("/")
+async def read_root():
+    return {"status": "Bot is running"}
+
+# ২. আপনার আসল main() ফাংশনটিকে একটি আলাদা থ্রেডে চালানোর জন্য একটি ফাংশন
+def run_bot_in_thread():
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("BCZ BR System stopped.")
+    except Exception as e:
+        print(f"Error: {e}")
+
+if __name__ == "__main__":
+    # আপনার বটটিকে ব্যাকগ্রাউন্ডে একটি থ্রেড হিসেবে চালু করা হচ্ছে
+    bot_thread = threading.Thread(target=run_bot_in_thread, daemon=True)
+    bot_thread.start()
+
+    # Render-এর জন্য একটি ওয়েব সার্ভার মেইন থ্রেডে চালু করা হচ্ছে
+    # Render নিজে থেকেই একটি PORT দেবে, সেটি আমরা ব্যবহার করছি
+    port = int(os.environ.get("PORT", 8080))
+    uvicorn.run(dummy_app, host="0.0.0.0", port=port)
